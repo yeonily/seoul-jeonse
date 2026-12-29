@@ -153,7 +153,7 @@ function commuteInputs(key) {
 
 /* ---------- 필터 ---------- */
 function chip(value, label, selected) {
-  return `<button type="button" data-value="${esc(value)}" class="${selected ? "on" : ""}" aria-pressed="${selected}">${esc(label)}</button>`;
+  return `<button type="button" data-value="${esc(value)}" class="${selected ? "on" : ""}" aria-pressed="${selected}">${selected ? "✓ " : ""}${esc(label)}</button>`;
 }
 
 const label = (set) => (!set.size ? "전체" : set.size <= 3 ? [...set].join(", ") : `${set.size}곳`);
@@ -196,8 +196,8 @@ function renderRanking() {
   $("regions").innerHTML = rows
     .map(
       (r, i) => `<li><button type="button" class="card region" data-region="${esc(r.name)}">
-        <span class="name">${i + 1}. ${esc(r.name)}</span><span>${r.count.toLocaleString()}건 ›</span>
-        <span class="muted">중간 ${won(r.median)} · 이 지역 전세의 ${Math.round(r.ratio * 100)}%가 조건에 맞음</span>
+        <span class="name">${i + 1}. ${esc(r.name)}</span><span class="count">${r.count.toLocaleString()}건 ›</span>
+        <span class="sub">중간 ${won(r.median)} · 이 지역 전세의 ${Math.round(r.ratio * 100)}%가 조건에 맞음</span>
       </button></li>`,
     )
     .join("");
@@ -215,6 +215,7 @@ const GU_CENTER = {
   중랑구: [37.598, 127.092],
 };
 let map, markers;
+const brandColor = () => getComputedStyle(document.documentElement).getPropertyValue("--bg-brand").trim(); // #0066FF
 
 function openRegion(level, name) {
   state.region = { label: name, test: (c) => (level === "gu" ? c.gu : `${c.gu} ${c.dong}`) === name };
@@ -243,7 +244,7 @@ function renderMap(found) {
   const top = groups.length ? groups[0][1].length : 1;
   for (const [gu, list] of groups) {
     const share = Math.sqrt(list.length / top);
-    L.circleMarker(GU_CENTER[gu], { radius: 8 + 18 * share, color: "#2455d6", weight: 1, fillOpacity: 0.2 + 0.6 * share })
+    L.circleMarker(GU_CENTER[gu], { radius: 8 + 18 * share, color: brandColor(), weight: 1, fillOpacity: 0.2 + 0.6 * share })
       .bindTooltip(`${gu.length > 2 ? gu.slice(0, -1) : gu}<br>${list.length.toLocaleString()}`, {
         permanent: true, direction: "center", className: "gu-label",
       })
@@ -258,13 +259,14 @@ function complexCard(c, s, extra = "", bottom = "") {
   const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(`${c.gu} ${c.dong} ${c.name}`)}`;
   const on = saved.has(c.key);
   const body = s
-    ? `<div class="price">중간 <b>${won(s.median)}</b> <span class="muted">(최저 ${won(s.min)} · 최고 ${won(s.max)})</span></div>
-       <div class="muted">${s.count}건 · ${s.area} · ${s.floor} · 최근 계약 ${day(s.latest)}</div>`
-    : `<div class="muted">지금 조건에 맞는 거래가 없습니다.</div>`;
+    ? `<div class="price">중간 ${won(s.median)}</div>
+       <div class="sub">최저 ${won(s.min)} · 최고 ${won(s.max)}</div>
+       <div class="sub">${s.count}건 · ${s.area} · ${s.floor} · 최근 계약 ${day(s.latest)}</div>`
+    : `<div class="sub">지금 조건에 맞는 거래가 없습니다.</div>`;
   const rental = c.name.includes("임대") ? `<div class="notice">이름에 '임대'가 있는 단지입니다. 입주 자격을 먼저 확인하세요.</div>` : "";
   return `<li class="card">
     <div class="head">
-      <label>${extra}<span><span class="name">${esc(c.name)}</span><br><span class="muted">${esc(c.gu)} ${esc(c.dong)}</span></span></label>
+      <label>${extra}<span><span class="name">${esc(c.name)}</span><br><span class="sub">${esc(c.gu)} ${esc(c.dong)}</span></span></label>
       <button type="button" data-save="${esc(c.key)}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ 저장됨" : "☆ 저장"}</button>
     </div>${body}${rental}
     <a class="maplink" href="${mapUrl}" target="_blank" rel="noopener noreferrer">지도에서 보기 ↗</a>${bottom}</li>`;
@@ -340,10 +342,15 @@ function render() {
   else renderRanking();
 }
 
+function setPressed(button, on) {
+  button.classList.toggle("on", on);
+  button.setAttribute("aria-pressed", on);
+}
+
 function showTab(tab) {
   $("search").hidden = tab !== "search";
   $("saved").hidden = tab !== "saved";
-  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("[data-tab]").forEach((b) => setPressed(b, b.dataset.tab === tab));
   // 보증금·면적 조건은 두 화면에서 함께 씁니다.
   const filters = document.querySelector(".filters");
   if (tab === "saved") $("saved").prepend(filters);
@@ -366,7 +373,7 @@ document.addEventListener("click", (event) => {
   if (tab) return showTab(tab);
   if (level) {
     state.level = level;
-    document.querySelectorAll("[data-level]").forEach((b) => b.classList.toggle("on", b === button));
+    document.querySelectorAll("[data-level]").forEach((b) => setPressed(b, b === button));
   } else if (region) {
     return openRegion(state.level, region);
   } else if (save) {

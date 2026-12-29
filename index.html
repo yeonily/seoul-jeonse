@@ -15,8 +15,10 @@
   </header>
 
   <nav>
-    <button type="button" data-tab="search" class="on">지역 찾기</button>
-    <button type="button" data-tab="saved">관심 단지 <span id="savedCount">0</span></button>
+    <div class="seg">
+      <button type="button" data-tab="search" class="on" aria-pressed="true">지역 찾기</button>
+      <button type="button" data-tab="saved" aria-pressed="false">관심 단지 <span id="savedCount">0</span></button>
+    </div>
   </nav>
 
   <main id="search">
@@ -48,8 +50,8 @@
       <p id="mapNote" class="muted">원이 크고 진할수록 조건에 맞는 거래가 많은 구입니다. 원을 누르면 단지 목록이 열립니다. 위치는 구의 대략적인 중심입니다.</p>
       <div class="controls">
         <div class="seg">
-          <button type="button" data-level="gu" class="on">구별</button>
-          <button type="button" data-level="dong">동별</button>
+          <button type="button" data-level="gu" class="on" aria-pressed="true">구별</button>
+          <button type="button" data-level="dong" aria-pressed="false">동별</button>
         </div>
         <select id="regionSort" aria-label="지역 정렬">
           <option value="count">거래 많은 순</option>
