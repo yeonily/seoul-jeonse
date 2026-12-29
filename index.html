@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>신혼부부 서울 전세 지역 찾기</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>서울 전세 지역 찾기</h1>
+    <p id="period" class="muted"></p>
+    <p class="notice">지금 나온 매물이 아니라 <b>과거에 계약된 기록</b>입니다. 갱신 계약이 섞여 있어 새로 구할 때의 시세보다 낮게 보일 수 있습니다.</p>
+  </header>
+
+  <nav>
+    <button type="button" data-tab="search" class="on">지역 찾기</button>
+    <button type="button" data-tab="saved">관심 단지 <span id="savedCount">0</span></button>
+  </nav>
+
+  <main id="search">
+    <section class="filters">
+      <label>보증금 상한
+        <select id="maxDeposit"></select>
+      </label>
+      <label>전용면적
+        <select id="minArea">
+          <option value="40">40㎡ 이상 (약 12평)</option>
+          <option value="50">50㎡ 이상 (약 15평)</option>
+          <option value="60">60㎡ 이상 (약 18평)</option>
+          <option value="85">85㎡ 이상 (약 26평)</option>
+        </select>
+      </label>
+      <details id="guBox">
+        <summary>구 선택: <span id="guLabel">전체</span></summary>
+        <div id="guChips" class="chips"></div>
+      </details>
+      <details id="dongBox" hidden>
+        <summary>동 선택: <span id="dongLabel">전체</span></summary>
+        <div id="dongChips" class="chips"></div>
+      </details>
+    </section>
+
+    <section id="ranking">
+      <p id="summary"></p>
+      <div id="map" aria-label="구별 거래 지도"></div>
+      <p id="mapNote" class="muted">원이 크고 진할수록 조건에 맞는 거래가 많은 구입니다. 원을 누르면 단지 목록이 열립니다. 위치는 구의 대략적인 중심입니다.</p>
+      <div class="controls">
+        <div class="seg">
+          <button type="button" data-level="gu" class="on">구별</button>
+          <button type="button" data-level="dong">동별</button>
+        </div>
+        <select id="regionSort" aria-label="지역 정렬">
+          <option value="count">거래 많은 순</option>
+          <option value="median">보증금 낮은 순</option>
+          <option value="ratio">조건에 맞는 비율 순</option>
+        </select>
+      </div>
+      <ol id="regions" class="list"></ol>
+    </section>
+
+    <section id="detail" hidden>
+      <button type="button" id="back">← 순위표로</button>
+      <h2 id="detailTitle"></h2>
+      <div class="controls">
+        <select id="complexSort" aria-label="단지 정렬">
+          <option value="count">거래 많은 순</option>
+          <option value="median">보증금 낮은 순</option>
+          <option value="latest">최근 계약 순</option>
+        </select>
+      </div>
+      <ul id="complexes" class="list"></ul>
+      <button type="button" id="more" hidden>더 보기</button>
+    </section>
+  </main>
+
+  <main id="saved" hidden>
+    <p class="muted">저장한 단지는 이 휴대폰(브라우저)에만 보관됩니다. 2~4곳을 선택하면 나란히 비교할 수 있고, 비교 값에는 위의 보증금·면적 조건이 적용됩니다.</p>
+    <div class="works">
+      <label>직장 1 가까운 역<input type="text" data-work="0" maxlength="20" placeholder="역 이름"></label>
+      <label>직장 2 가까운 역<input type="text" data-work="1" maxlength="20" placeholder="역 이름"></label>
+    </div>
+    <p class="muted">단지의 "지도에서 보기"에서 길찾기로 확인한 시간을 적으면 비교표에 함께 나옵니다. 링크를 보낼 때 직장 이름과 시간은 전달되지 않습니다.</p>
+    <button type="button" id="share">배우자에게 보낼 링크 복사</button>
+    <input id="shareUrl" type="text" readonly hidden aria-label="공유 링크">
+    <div id="compare"></div>
+    <ul id="savedList" class="list"></ul>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
